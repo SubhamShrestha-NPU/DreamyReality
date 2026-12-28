@@ -74,3 +74,48 @@ Here are some showcases of our product:
 | 3.  |Sparkles on the tree leaves|
 | 4.  |Glowing sparkles falling from sky (hard to distinguish in static image, but is animated in real world)|
 | 5.  |The shadows of the blocks of the bank penetrating through the water|
+
+## Download
+
+### General Method
+- **Step 1:** Go to the **Releases** tab at the right side of the current webpage (if you're on a wide screen like a tablet, laptop, etc.). If you're on mobile platforms then instead of looking at your right side, just scroll down. Just where this description of our product ends, you'll find a section named **Releases**.
+- **Step 2:** Click on the text with like *v***x.y.z** (like *v***1.0.0**, *v***2.3.5**, etc.) with the "**latest**" tag beside it.
+- **Step 3:** On the following page scroll down and click on the `.zip` file with names like `DreamyReality_v1_0_0.zip`, `DreamyReality_v2_1_5.zip`, etc. (the last part of the file should show the same version number as the one in **Step 2**) or **read** the release note in case of any confusion
+- **Step 4:** Your download will start soon
+
+### Lazy Methods
+- **Step 1:** Click [here](https://github.com/SubhamShrestha-NPU/DreamyReality/releases?q=&expanded=true)
+- **Step 2:** Look for the tag **latest** (usually the first heading)
+- **Step 3:** On the following page scroll down and click on the `.zip` file with names like `DreamyReality_v1_0_0.zip`, `DreamyReality_v2_1_5.zip`, etc. (the last part of the file should show the same version number) or **read** the release note in case of any confusion
+- **Step 4:** Your download will start soon
+
+### Nerd's method
+> This section is for ones interested in trying out our latest features which had not been released yet. If you wanna just use the normal shaders, then **DON'T** follow this section.
+
+> **Prerequisites:** Git 2.35+ is installed in your computer. If not, here's a tutorial for you: [Git for Kids: A Fun and Simple Explanation](https://www.youtube.com/watch?v=2nYUyP7l7zg) (Note: This links redirects you to YouTube)
+
+- **Step 1:** Open **Command Prompt** (**Windows 10 & 11**, search `cmd` in **Start Menu**), **Terminal App** (**MacOS**, type `zsh` in **Spotlight**) or **Bash/Terminal** (**Linux**, search for an app named **Terminal** or **Bash**)
+- **Step 2:** Paste this in that app (generally called `shell`, regardless of Operating Systems) and press **Enter**
+```bash
+git clone "https://github.com/SubhamShrestha-NPU/DreamyReality.git"
+```
+- **Step 3:** Paste this in the shell and press **Enter**
+##### Windows 10 & 11
+```cmd
+explorer .
+```
+##### MacOS
+```zsh
+open .
+```
+##### Linux (Ubuntu, Arch, Mint, etc.)
+```terminal
+xdg-open .
+```
+- **Step 4:** A new app will open after following **Step 3**. Look in the list for a folder named **DreamyReality**. Open the folder.
+- **Step 5:** Inside the folder **DreamyReality**, look for a folder named **core**
+- **Step 6:** Open `Bloxd.io`, open `Settings`, then click on `Shaders`, and finally drag-and-drop the folder named **core** in the game. Click **Apply** and reload the game. You're good to go now. 
+
+(**Note:** Don't drag-and-drop the whole **DreamyReality** folder, just drop the **core** folder)
+
+> **CAUTION:** This loads the potentially unstable, in-development version of the shader. We don't guarantee this in-development beta version to work properly. Expect flickers, lags, and other errors. For error-free, hassle-free, best-gaming experience follow the first two methods, i.e. **General Method** and **Lazy Method**
