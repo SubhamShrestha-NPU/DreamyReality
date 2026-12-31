@@ -339,6 +339,30 @@ if (onBlocks(2.0, l.flags)) {
     return o;
 }
 
+// Select the #eac765 pixels from chiseled_sandstone.png.
+// Compare in both sRGB-like and linear space because atlas sampling can
+// expose either representation depending on the texture path.
+fn chiseledSandstoneGoldReflectMask(l: BloxdLightIn) -> f32 {
+    if (l.textureId != bloxdTextureIdChiseledSandstone) {
+        return 0.0;
+    }
+
+    // Use the same mip level as the rendered surface so the mask follows the
+    // visible texel when the block is viewed from farther away.
+    let texel = bloxdTexel(l.textureId, l.uv, l.mipLevel).rgb;
+    let goldSrgb = vec3f(234.0, 199.0, 101.0) / 255.0;
+    let goldLinear = toLinear(goldSrgb);
+    let errorSrgb = distance(texel, goldSrgb);
+    let errorLinear = distance(texel, goldLinear);
+    let error = min(errorSrgb, errorLinear);
+
+    // A deliberately wider threshold catches bilinear filtering, colour-space
+    // conversion and mip blending. The texture-ID gate keeps this local to this
+    // one texture; darker sandstone pixels remain outside the gold colour band.
+    let tolerance = 0.095 + min(l.mipLevel, 4.0) * 0.018;
+    return 1.0 - smoothstep(tolerance * 0.22, tolerance, error);
+}
+
 // Linear-light colour of a lit block, before haze and grading.
 fn studioBlock(s: BloxdSurface, l: BloxdLightIn, e: Env, n: vec3f) -> vec3f {
     let base = studioColourFx(studioAlbedo(s.colour, e, n, l.flags), l, e, n);
@@ -370,7 +394,30 @@ light += pow(e.torch, vec3f(mix(2.4, 0.8, 0.25))) * vec3f(1.0, 0.5054, 0.1636) *
 light = max(light, vec3f(0.1011, 0.043, 0.2801) * 0.2 * 0.35 * (1.0 - e.day));
     var c = albedo * light;
     let rough = select(mix(0.7, 0.45, smoothstep(0.55, 0.85, luma(base))) + foliage * 0.2, 0.12, shiny);
-    c += e.lightColour * ggx(bn, e.view, e.light, rough) * sunlit * select(0.12, 0.5, shiny);
+    let goldReflect = chiseledSandstoneGoldReflectMask(l);
+
+    // Give the selected gold texels a visibly polished, metallic response.
+    // A wider, stronger highlight makes the selected gold pixels visibly glossy.
+    let reflectiveRoughness = mix(rough, 0.14, goldReflect);
+    let ordinarySpecular = select(0.12, 0.5, shiny);
+    let reflectiveSpecular = mix(ordinarySpecular, 3.6, goldReflect);
+    c += e.lightColour * ggx(bn, e.view, e.light, reflectiveRoughness) * sunlit * reflectiveSpecular;
+
+    // Strong environment reflection on the selected texels only. This samples
+    // the sky/skybox, not nearby geometry, and does not use the emission channel.
+    if (goldReflect > 0.001) {
+        let reflectedDirection = normalize(reflect(-e.view, bn));
+        let reflectedSky = toLinear(bloxdSky(reflectedDirection));
+        let ndotv = max(dot(bn, e.view), 0.0);
+        // Gold-like metallic reflectance, increasing at grazing angles.
+        let goldF0 = vec3f(0.76, 0.57, 0.20);
+        let fresnel = goldF0 + (vec3f(1.0) - goldF0) * pow(1.0 - ndotv, 5.0);
+        c += reflectedSky * fresnel * 2.25 * goldReflect;
+
+        // A broader, bright sun glint makes the selected pixels catch daylight.
+        let sunGlint = pow(max(dot(reflect(-e.light, bn), e.view), 0.0), 18.0);
+        c += vec3f(1.0, 0.88, 0.60) * sunGlint * sunlit * e.day * 3.2 * goldReflect;
+    }
 let dark = 1.0 - e.day;
 c += albedo * smoothstep(0.35, 0.6, chroma(s.colour)) * (1.0 - foliage) * (1.0 - e.open) * 0.5 * 1.5;
 c += albedo * select(0.0, 1.0, isGlowing(l.flags)) * 0.6 * 2.5;
